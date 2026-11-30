@@ -1,4 +1,4 @@
-<!doctype html>
+<!-- <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lobby Welcome Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -132,6 +132,288 @@ body { margin: 0; background: var(--cream); color: var(--ink); overflow: hidden;
       const name = document.createElement("span"); name.className = "nm"; name.textContent = nm;
       const dots = document.createElement("span"); dots.className = "dots";
       const star = document.createElement("span"); star.className = "star"; star.textContent = "★";
+      li.append(name, dots, star); list.append(li);
+    });
+    fitNames();
+  }
+
+  async function load() {
+    try {
+      const r = await fetch(API, { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      names = (await r.json()).pets || [];
+      $("status").textContent = "";
+    } catch (e) {
+      $("status").textContent = "Couldn't refresh the guest list. Will try again.";
+    }
+    render();
+  }
+
+  render();
+  load();
+  setInterval(() => { $("date").textContent = today(); load(); }, 5 * 60 * 1000);
+})();
+</script>
+
+</body></html> -->
+
+<!-- GCD Holiday Board -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holiday Lobby Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Big+Shoulders+Display:wght@700;900&family=Courier+Prime:wght@700&display=swap">
+<style>
+/* Layout: same 1920×1080 TV stage as the everyday board — Shiny-Brite ornaments hang in the corners,
+   script greeting, red ribbon, menu card of names, candy-cane footer, light snowfall */
+:root {
+  --cream: #E2DBC8;
+  --red: #E93F2D;
+  --ink: #2B1E18;
+  --paper: #EFE9DA;
+  --mustard: #D9A43B;
+  --pine: #2F6B4F;
+  --frost: #F4F7F5;
+  --atom: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-50 -50 100 100%22%3E%3Cpath fill=%22%23fff%22 d=%22M0 -48 C4 -11 11 -4 48 0 C11 4 4 11 0 48 C-4 11 -11 4 -48 0 C-11 -4 -4 -11 0 -48Z%22/%3E%3Cg stroke=%22%23fff%22 stroke-width=%225%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M10 -10 L27 -27 M10 10 L27 27 M-10 10 L-27 27 M-10 -10 L-27 -27%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22%3E%3Ccircle cx=%2231%22 cy=%22-31%22 r=%225%22/%3E%3Ccircle cx=%2231%22 cy=%2231%22 r=%225%22/%3E%3Ccircle cx=%22-31%22 cy=%2231%22 r=%225%22/%3E%3Ccircle cx=%22-31%22 cy=%22-31%22 r=%225%22/%3E%3C/g%3E%3C/svg%3E");
+  --welcome: "Hanley Pro", "Fugaz One", "Arial Black", sans-serif;
+  --menu: "Big Shoulders Display", "Oswald", "Arial Narrow", sans-serif;
+  --mono: "Courier Prime", "Courier New", monospace;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--cream); color: var(--ink); overflow: hidden; display: grid; place-items: center; }
+
+.stage { width: 1920px; height: 1080px; flex: none; position: relative; overflow: hidden; transform-origin: center center;
+  background: var(--cream); display: grid; grid-template-rows: auto auto 1fr 64px; justify-items: center; }
+#snow { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+
+.ornaments { position: absolute; top: 0; width: 330px; height: 300px; pointer-events: none; z-index: 2; }
+.ornaments.left { left: 30px; } .ornaments.right { right: 30px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ornaments .sway { transform-origin: 50% 0; animation: sway 6s ease-in-out infinite; }
+  .ornaments .sway.d2 { animation-delay: -2s; } .ornaments .sway.d3 { animation-delay: -4s; }
+  @keyframes sway { 50% { transform: rotate(3deg); } }
+}
+
+.welcome { font-family: var(--welcome); font-style: italic; font-weight: 400; color: var(--red);
+  font-size: 140px; line-height: 1; margin: 56px 0 0; letter-spacing: -0.01em; text-align: center; position: relative; z-index: 3;
+  text-shadow: 5px 5px 0 rgba(43, 30, 24, .14); }
+
+.ribbon { margin-top: 26px; position: relative; z-index: 3; background: var(--pine); color: var(--paper);
+  font-family: var(--menu); font-weight: 900; font-size: 46px; letter-spacing: .14em; text-transform: uppercase;
+  padding: 10px 64px 12px; }
+.ribbon::before, .ribbon::after { content: ""; position: absolute; top: 12px; width: 48px; height: 100%; background: #22513B; z-index: -1; }
+.ribbon::before { left: -34px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 28% 50%); }
+.ribbon::after { right: -34px; clip-path: polygon(0 0, 100% 0, 72% 50%, 100% 100%, 0 100%); }
+.ribbon .atom { color: var(--mustard); width: .9em; height: .9em; margin: 0 .25em; vertical-align: -.08em; }
+.atom { display: inline-block; width: 1em; height: 1em; background-color: currentColor;
+  -webkit-mask: var(--atom) center / contain no-repeat; mask: var(--atom) center / contain no-repeat; }
+
+
+.card { margin: 34px 0 36px; width: 1600px; background: var(--paper); border: 6px solid var(--ink);
+  outline: 3px solid var(--ink); outline-offset: -18px; padding: 44px 72px 40px; position: relative; z-index: 3;
+  display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); gap: 18px; min-height: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  font-family: var(--mono); font-weight: 700; font-size: 24px; letter-spacing: .08em; text-transform: uppercase;
+  border-bottom: 3px double var(--ink); padding-bottom: 12px; }
+.card-head .greet { color: var(--red); }
+
+.names { list-style: none; margin: 0; padding: 0; column-gap: 80px; column-fill: balance; min-height: 0; overflow: hidden; }
+.names li { break-inside: avoid; display: flex; align-items: baseline; gap: 14px; overflow: hidden;
+  font-family: var(--menu); font-weight: 900; text-transform: uppercase; letter-spacing: .03em; line-height: 1.22; }
+.names li .nm { white-space: nowrap; flex: none; }
+.names li .dots { flex: 1 1 12px; border-bottom: 4px dotted rgba(43, 30, 24, .45); transform: translateY(-.22em); min-width: 30px; }
+.names li .star { flex: none; color: var(--red); font-size: .8em; align-self: center; }
+.names li:nth-child(even) .star { color: var(--pine); }
+
+.card-foot { display: flex; align-items: center; justify-content: center; min-width: 0; border-top: 3px double var(--ink); padding-top: 16px; }
+.services { list-style: none; margin: 0; padding: 0; display: flex; align-items: baseline;
+  font-family: var(--menu); font-weight: 700; font-size: 25px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.services li { white-space: nowrap; }
+.services li + li::before { content: ""; display: inline-block; width: .85em; height: .85em; margin: 0 .55em; vertical-align: -.02em;
+  color: var(--red); background-color: currentColor; -webkit-mask: var(--atom) center / contain no-repeat; mask: var(--atom) center / contain no-repeat; }
+.services li:nth-child(odd) + li::before { color: var(--pine); }
+
+.empty { display: grid; place-items: center; text-align: center; font-family: var(--menu); font-weight: 900;
+  font-size: 64px; text-transform: uppercase; letter-spacing: .04em; line-height: 1.1; }
+.empty small { display: block; font-family: var(--mono); font-size: 26px; letter-spacing: .08em; margin-top: 14px; opacity: .7; }
+
+.cane { width: 100%; height: 64px; box-sizing: border-box; position: relative; z-index: 3; border-top: 4px solid var(--ink);
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2264%22 viewBox=%220 0 96 64%22%3E%3Crect width=%2296%22 height=%2264%22 fill=%22%23EFE9DA%22/%3E%3Cpath d=%22M0 0h96v4l-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6z%22 fill=%22%23D9A43B%22/%3E%3Cpath d=%22M0 64h96v-4l-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6z%22 fill=%22%23D9A43B%22/%3E%3Cpath d=%22M24 15 L41 32 L24 49 L7 32Z%22 fill=%22%232F6B4F%22/%3E%3Cpath d=%22M24 26 L30 32 L24 38 L18 32Z%22 fill=%22%23EFE9DA%22/%3E%3Ccircle cx=%2272%22 cy=%2232%22 r=%2212%22 fill=%22%23E93F2D%22/%3E%3Ccircle cx=%2272%22 cy=%2232%22 r=%224.5%22 fill=%22%23EFE9DA%22/%3E%3Ccircle cx=%2248%22 cy=%2232%22 r=%222.5%22 fill=%22%232B1E18%22/%3E%3Ccircle cx=%220%22 cy=%2232%22 r=%222.5%22 fill=%22%232B1E18%22/%3E%3Ccircle cx=%2296%22 cy=%2232%22 r=%222.5%22 fill=%22%232B1E18%22/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x; }
+
+.status { position: absolute; right: 24px; bottom: 80px; font-family: var(--mono); font-size: 16px; color: var(--ink); opacity: .5; z-index: 5; }
+</style>
+</head><body>
+
+
+<div class="stage" id="stage">
+  <canvas id="snow" width="1920" height="1080" aria-hidden="true"></canvas>
+  <svg class="ornaments left" viewBox="0 0 330 300" aria-hidden="true">
+    <defs>
+      <radialGradient id="mg-metal" cx="36%" cy="30%" r="78%">
+        <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".16" stop-color="#fff" stop-opacity=".28"/>
+        <stop offset=".46" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#1a0f0b" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#1a0f0b" stop-opacity=".46"/></radialGradient>
+      <radialGradient id="mg-rim" cx="72%" cy="80%" r="42%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="mg-cap" x1="0" x2="1"><stop offset="0" stop-color="#8E9294"/><stop offset=".3" stop-color="#F4F5F2"/><stop offset=".55" stop-color="#B7BBBC"/><stop offset=".8" stop-color="#E8E9E6"/><stop offset="1" stop-color="#7F8385"/></linearGradient>
+      <filter id="mg-patina" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="7"/>
+        <feColorMatrix values="0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .9  0 0 0 -2.6 1.25"/></filter>
+      <filter id="mg-fleck" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3"/>
+        <feColorMatrix values="0 0 0 0 .16  0 0 0 0 .1  0 0 0 0 .08  0 0 0 -9 6.3"/></filter>
+      <filter id="mg-soft"><feGaussianBlur stdDeviation="1.6"/></filter>
+      <g id="mg-capshape">
+        <path d="M-5 -6 q5 -11 10 0" fill="none" stroke="#9DA1A3" stroke-width="2.4"/>
+        <path d="M-12 -6 h24 v10 l-3 5 h-18 l-3 -5z" fill="#C9CCCB" stroke="#2B1E18" stroke-width="2"/>
+        <path d="M-8 -5 v12 M-4 -5 v13 M0 -5 v13 M4 -5 v13 M8 -5 v12" stroke="#6F7375" stroke-width="1.2" opacity=".7"/>
+      </g>
+    </defs>
+    <g class="sway "><line x1="70" y1="0" x2="70" y2="150" stroke="#2B1E18" stroke-width="2"/>
+      <g transform="translate(70 160)">
+        <clipPath id="clip-l1"><circle cy="54" r="46"/></clipPath>
+        <g clip-path="url(#clip-l1)">
+          <circle cy="54" r="46" fill="#E93F2D"/>
+          <rect x="-46" y="43" width="92" height="22" fill="#EFE9DA"/><path d="M-46 54 h92" stroke="#469B9F" stroke-width="4" stroke-dasharray="6 8"/><path d="M-46 40 h92 M-46 68 h92" stroke="#D9A43B" stroke-width="2.5"/>
+        </g>
+        <circle cy="54" r="46" fill="none" stroke="#2B1E18" stroke-width="3"/>
+        <use href="#mg-capshape"/>
+      </g></g>
+    <g class="sway d2"><line x1="170" y1="0" x2="170" y2="60" stroke="#2B1E18" stroke-width="2"/>
+      <g transform="translate(170 70)">
+        <clipPath id="clip-l2"><circle cy="42" r="34"/></clipPath>
+        <g clip-path="url(#clip-l2)">
+          <circle cy="42" r="34" fill="#D9A43B"/>
+          <circle cy="42" r="23.4" fill="#EFE9DA" opacity=".85"/><path d="M0 42 L20.4 42.0 L18.8 49.8Z" fill="#D9A43B"/><path d="M0 42 L20.4 42.0 L18.8 49.8Z" fill="rgba(255,255,255,.55)"/><path d="M0 42 L18.8 49.8 L14.4 56.4Z" fill="#D9A43B"/><path d="M0 42 L18.8 49.8 L14.4 56.4Z" fill="rgba(120,70,10,.35)"/><path d="M0 42 L14.4 56.4 L7.8 60.8Z" fill="#D9A43B"/><path d="M0 42 L14.4 56.4 L7.8 60.8Z" fill="rgba(255,255,255,.55)"/><path d="M0 42 L7.8 60.8 L0.0 62.4Z" fill="#D9A43B"/><path d="M0 42 L7.8 60.8 L0.0 62.4Z" fill="rgba(120,70,10,.35)"/><path d="M0 42 L0.0 62.4 L-7.8 60.8Z" fill="#D9A43B"/><path d="M0 42 L0.0 62.4 L-7.8 60.8Z" fill="rgba(255,255,255,.55)"/><path d="M0 42 L-7.8 60.8 L-14.4 56.4Z" fill="#D9A43B"/><path d="M0 42 L-7.8 60.8 L-14.4 56.4Z" fill="rgba(120,70,10,.35)"/><path d="M0 42 L-14.4 56.4 L-18.8 49.8Z" fill="#D9A43B"/><path d="M0 42 L-14.4 56.4 L-18.8 49.8Z" fill="rgba(255,255,255,.55)"/><path d="M0 42 L-18.8 49.8 L-20.4 42.0Z" fill="#D9A43B"/><path d="M0 42 L-18.8 49.8 L-20.4 42.0Z" fill="rgba(120,70,10,.35)"/><path d="M0 42 L-20.4 42.0 L-18.8 34.2Z" fill="#D9A43B"/><path d="M0 42 L-20.4 42.0 L-18.8 34.2Z" fill="rgba(255,255,255,.55)"/><path d="M0 42 L-18.8 34.2 L-14.4 27.6Z" fill="#D9A43B"/><path d="M0 42 L-18.8 34.2 L-14.4 27.6Z" fill="rgba(120,70,10,.35)"/><path d="M0 42 L-14.4 27.6 L-7.8 23.2Z" fill="#D9A43B"/><path d="M0 42 L-14.4 27.6 L-7.8 23.2Z" fill="rgba(255,255,255,.55)"/><path d="M0 42 L-7.8 23.2 L-0.0 21.6Z" fill="#D9A43B"/><path d="M0 42 L-7.8 23.2 L-0.0 21.6Z" fill="rgba(120,70,10,.35)"/><path d="M0 42 L-0.0 21.6 L7.8 23.2Z" fill="#D9A43B"/><path d="M0 42 L-0.0 21.6 L7.8 23.2Z" fill="rgba(255,255,255,.55)"/><path d="M0 42 L7.8 23.2 L14.4 27.6Z" fill="#D9A43B"/><path d="M0 42 L7.8 23.2 L14.4 27.6Z" fill="rgba(120,70,10,.35)"/><path d="M0 42 L14.4 27.6 L18.8 34.2Z" fill="#D9A43B"/><path d="M0 42 L14.4 27.6 L18.8 34.2Z" fill="rgba(255,255,255,.55)"/><path d="M0 42 L18.8 34.2 L20.4 42.0Z" fill="#D9A43B"/><path d="M0 42 L18.8 34.2 L20.4 42.0Z" fill="rgba(120,70,10,.35)"/><circle cy="42" r="20.4" fill="none" stroke="#2B1E18" stroke-width="1.5" opacity=".6"/><circle cy="42" r="3" fill="#fff" opacity=".8"/>
+        </g>
+        <circle cy="42" r="34" fill="none" stroke="#2B1E18" stroke-width="3"/>
+        <use href="#mg-capshape"/>
+      </g></g>
+    <g class="sway d3"><line x1="265" y1="0" x2="265" y2="85" stroke="#2B1E18" stroke-width="2"/>
+      <g transform="translate(265 95)">
+        <clipPath id="clip-l3"><circle cy="46" r="38"/></clipPath>
+        <g clip-path="url(#clip-l3)">
+          <circle cy="46" r="38" fill="#469B9F"/>
+          <polyline points="-42 46 -33 38 -24 46 -15 38 -6 46 3 38 12 46 21 38 30 46 39 38 48 46" fill="none" stroke="#EFE9DA" stroke-width="5" stroke-linejoin="round"/><path d="M-38 26 h76 M-38 60 h76" stroke="#D9A43B" stroke-width="2.5"/>
+        </g>
+        <circle cy="46" r="38" fill="none" stroke="#2B1E18" stroke-width="3"/>
+        <use href="#mg-capshape"/>
+      </g></g>
+  </svg>
+  <svg class="ornaments right" viewBox="0 0 330 300" aria-hidden="true">
+    <g class="sway d2"><line x1="70" y1="0" x2="70" y2="40" stroke="#2B1E18" stroke-width="2"/>
+      <g transform="translate(70 50)">
+        <clipPath id="clip-r1"><path d="M-9 9 C-9 20 -28 28 -28 52 A28 28 0 0 0 28 52 C28 28 9 20 9 9 Z"/></clipPath>
+        <g clip-path="url(#clip-r1)">
+          <path d="M-9 9 C-9 20 -28 28 -28 52 A28 28 0 0 0 28 52 C28 28 9 20 9 9 Z" fill="#E93F2D"/>
+          <path d="M-28 38 h56" stroke="#EFE9DA" stroke-width="5"/><circle cx="-14" cy="58" r="3.2" fill="#EFE9DA"/><circle cx="0" cy="58" r="3.2" fill="#EFE9DA"/><circle cx="14" cy="58" r="3.2" fill="#EFE9DA"/><path d="M-28 70 h56" stroke="#D9A43B" stroke-width="2.5"/>
+        </g>
+        <path d="M-9 9 C-9 20 -28 28 -28 52 A28 28 0 0 0 28 52 C28 28 9 20 9 9 Z" fill="none" stroke="#2B1E18" stroke-width="3"/>
+        <use href="#mg-capshape"/>
+      </g></g>
+    <g class="sway d3"><line x1="165" y1="0" x2="165" y2="120" stroke="#2B1E18" stroke-width="2"/>
+      <g transform="translate(165 130)">
+        <clipPath id="clip-r2"><circle cy="48" r="40"/></clipPath>
+        <g clip-path="url(#clip-r2)">
+          <circle cy="48" r="40" fill="#469B9F"/>
+          <rect x="-40" y="34" width="80" height="8" fill="#D9A43B"/><rect x="-40" y="52" width="80" height="8" fill="#D9A43B"/><path d="M-40 47 h80" stroke="#EFE9DA" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>
+        </g>
+        <circle cy="48" r="40" fill="none" stroke="#2B1E18" stroke-width="3"/>
+        <use href="#mg-capshape"/>
+      </g></g>
+    <g class="sway "><line x1="265" y1="0" x2="265" y2="160" stroke="#2B1E18" stroke-width="2"/>
+      <g transform="translate(265 170)">
+        <clipPath id="clip-r3"><circle cy="46" r="38"/></clipPath>
+        <g clip-path="url(#clip-r3)">
+          <circle cy="46" r="38" fill="#EFE9DA"/>
+          <rect x="-38" y="40" width="76" height="12" fill="#E93F2D"/><rect x="-38" y="29" width="76" height="4" fill="#469B9F"/><rect x="-38" y="59" width="76" height="4" fill="#469B9F"/>
+        </g>
+        <circle cy="46" r="38" fill="none" stroke="#2B1E18" stroke-width="3"/>
+        <use href="#mg-capshape"/>
+      </g></g>
+  </svg>
+
+  <h1 class="welcome">Happy Holidays!</h1>
+  <div class="ribbon">Today's <span class="atom" aria-hidden="true"></span> Nice List</div>
+  <section class="card">
+    <div class="card-head"><span id="date"></span><span class="greet">Season's greetings from Good Clean Dog</span></div>
+    <ul class="names" id="names"></ul>
+    <div class="card-foot">
+      <ul class="services">
+        <li>Bathing</li><li>Blow Dry</li><li>Haircut</li><li>Fresh Look</li><li>De-Shed</li><li>Nail Trim</li><li>100% Zoomies Guaranteed</li>
+      </ul>
+    </div>
+  </section>
+  <div class="cane" aria-hidden="true"></div>
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+(function () {
+  const API = "https://ippazechiywlcyfrajpb.supabase.co/functions/v1/todays-pets", TZ = "America/Chicago";
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage"), list = $("names");
+  let names = null;
+
+  function fitStage() {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `scale(${s})`;
+    stage.style.margin = `${(1080 * s - 1080) / 2}px ${(1920 * s - 1920) / 2}px`;
+  }
+  window.addEventListener("resize", fitStage); fitStage();
+
+  // Gentle snowfall; a still scatter when reduced motion is preferred
+  (function snow() {
+    const c = $("snow"), g = c.getContext("2d");
+    const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const flakes = Array.from({ length: 110 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, r: Math.random() * 3.2 + 1.4, v: Math.random() * .5 + .35, w: Math.random() * Math.PI * 2 }));
+    function draw() {
+      g.clearRect(0, 0, 1920, 1080);
+      for (const f of flakes) {
+        g.beginPath(); g.arc(f.x + Math.sin(f.w) * 8, f.y, f.r, 0, 7);
+        g.fillStyle = "rgba(255,255,255,.9)"; g.shadowColor = "rgba(43,30,24,.25)"; g.shadowBlur = 3; g.fill();
+      }
+    }
+    function step() {
+      for (const f of flakes) { f.y += f.v; f.w += .01; if (f.y > 1090) { f.y = -10; f.x = Math.random() * 1920; } }
+      draw(); requestAnimationFrame(step);
+    }
+    still ? draw() : step();
+  })();
+
+  function today() { return new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" }).format(new Date()); }
+  $("date").textContent = today();
+
+  function fitNames() {
+    const n = list.children.length;
+    if (!n) return;
+    const cols = n <= 8 ? 2 : n <= 21 ? 3 : n <= 40 ? 4 : 5;
+    list.style.columnCount = cols;
+    let size = cols <= 2 ? 84 : cols === 3 ? 64 : cols === 4 ? 52 : 44;
+    list.style.fontSize = size + "px";
+    const tooWide = () => [...list.children].some((li) => li.scrollWidth > li.clientWidth + 1);
+    while (size > 22 && (list.scrollHeight > list.clientHeight + 1 || list.scrollWidth > list.clientWidth + 1 || tooWide())) {
+      size -= 2; list.style.fontSize = size + "px";
+    }
+  }
+
+  function render() {
+    list.replaceChildren();
+    list.parentElement.querySelector(".empty")?.remove();
+    list.hidden = false;
+    if (!names || !names.length) {
+      list.hidden = true;
+      const e = document.createElement("div"); e.className = "empty";
+      e.textContent = names ? "The tubs are warming up" : "Pull up a stool";
+      const sm = document.createElement("small"); sm.textContent = names ? "Today's guests will be listed here" : "Today's nice list is on its way";
+      e.append(sm); list.after(e);
+      return;
+    }
+    names.forEach((nm) => {
+      const li = document.createElement("li");
+      const name = document.createElement("span"); name.className = "nm"; name.textContent = nm;
+      const dots = document.createElement("span"); dots.className = "dots";
+      const star = document.createElement("span"); star.className = "star atom";
       li.append(name, dots, star); list.append(li);
     });
     fitNames();
